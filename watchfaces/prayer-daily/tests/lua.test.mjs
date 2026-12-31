@@ -11,6 +11,7 @@ import { berlinTimestamp } from '../../../examples/prayer-times/tools/calendar.m
 const root = fileURLToPath(new URL('../', import.meta.url))
 const calendar = JSON.parse(await readFile(new URL('../../../examples/prayer-times/src/common/calendar.json', import.meta.url)))
 const settings = JSON.parse(await readFile(path.join(root, '../next-prayer/settings.json')))
+const dailySettings = JSON.parse(await readFile(path.join(root, 'settings.json')))
 const binary = await readFile(path.join(root, 'dist/prayer-daily.face'))
 const files = readLuaFiles(binary)
 
@@ -21,7 +22,12 @@ function events(day) {
       { phase: 'iqama', at: prayer.iqamaAt ?? prayer.at + settings.iqamaFallbackMinutes * 60000,
         next: prayer.id, source: prayer.iqamaAt == null ? 'fallback' : 'mawaqit', adhanAt: prayer.at }
     ]
-    if (index === 0) items.push({ phase: 'sunrise', at: berlinTimestamp(day.date, day.sunrise), next: null })
+    if (index === 0) {
+      const sunrise = berlinTimestamp(day.date, day.sunrise)
+      items.push({ phase: 'sunrise', at: sunrise, next: null },
+        { phase: 'iqama', at: sunrise + dailySettings.sunriseIqamaMinutes * 60000,
+          next: null, source: 'sunrise-offset' })
+    }
     return items
   }).sort((a, b) => a.at - b.at)
 }
@@ -31,7 +37,7 @@ function expected(now) {
   if (index < 0) return { status: 'unavailable', phase: null, next: null, countdown: '--:--:--' }
   const day = calendar.days[index]
   const target = events(day).find(item => now < item.at ||
-    (item.phase !== 'adhan' && now < item.at + 60000))
+    (item.phase === 'iqama' && now < item.at + 60000))
   if (target) {
     const due = now >= target.at
     const seconds = Math.max(0, Math.ceil((target.at - now) / 1000))
@@ -64,7 +70,7 @@ test('embedded Lua code matches sources and package rejects corrupt resources', 
   assert.throws(() => packLuaFace({ id: '122880004', name: 'Test', files: [{ name: '../main.lua', data: 'hi' }], entry: '../main.lua', preview: binary.subarray(previewOffset) }))
 })
 
-test('packaged Lua follows Adhan, Iqama and sunrise across boundaries and firmware callbacks', async () => {
+test('packaged Lua follows Adhan, Iqama, sunrise and post-sunrise Iqama across boundaries and firmware callbacks', async () => {
   const temp = await mkdtemp(path.join(tmpdir(), 'prayer-lua-test-'))
   try {
     for (const file of files) await writeFile(path.join(temp, path.basename(file.name)), file.data)

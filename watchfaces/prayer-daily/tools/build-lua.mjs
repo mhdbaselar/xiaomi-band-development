@@ -19,7 +19,10 @@ const calendarPath = path.join(root, '../../examples/prayer-times/src/common/cal
 const calendarBytes = await readFile(calendarPath)
 const calendar = JSON.parse(calendarBytes)
 const settings = JSON.parse(await readFile(path.join(root, '../next-prayer/settings.json')))
+const dailySettings = JSON.parse(await readFile(path.join(root, 'settings.json')))
 assert.ok(Number.isInteger(settings.iqamaFallbackMinutes) && settings.iqamaFallbackMinutes >= 1 && settings.iqamaFallbackMinutes <= 180)
+assert.ok(Number.isInteger(dailySettings.sunriseIqamaMinutes) && dailySettings.sunriseIqamaMinutes >= 1 && dailySettings.sunriseIqamaMinutes <= 180,
+  'sunriseIqamaMinutes muss eine ganze Zahl von 1 bis 180 sein')
 const fallbackSeconds = settings.iqamaFallbackMinutes * 60
 assert.equal(calendar.timezone, 'Europe/Berlin')
 assert.ok(calendar.days.length > 0)
@@ -38,6 +41,8 @@ const days = calendar.days.map(day => {
     return ms / 1000
   }
   const sunrise = seconds(berlinTimestamp(day.date, day.sunrise))
+  const sunriseIqamaAt = sunrise + dailySettings.sunriseIqamaMinutes * 60
+  assert.ok(sunriseIqamaAt + 60 <= seconds(day.prayers[1].at), `Iqama nach Shuruk überschneidet Dhuhr: ${day.date}`)
   const prayers = day.prayers.map((prayer, index) => {
     assert.equal(prayer.id, names[index].toLowerCase())
     assert.match(prayer.time, /^\d{2}:\d{2}$/)
@@ -50,10 +55,10 @@ const days = calendar.days.map(day => {
     return `{id=${quote(prayer.id)},label=${quote(names[index])},time=${quote(prayer.time)},at=${at},iqamaAt=${iqamaAt},iqamaTime=${quote(berlinClock.format(new Date(iqamaAt * 1000)))},iqamaSource=${quote(prayer.iqamaAt == null ? 'fallback' : 'mawaqit')}}`
   })
   assert.ok(sunrise > seconds(day.prayers[0].at) && sunrise < seconds(day.prayers[1].at))
-  return `{date=${quote(day.date)},start=${seconds(day.start)},finish=${seconds(day.end)},sunrise=${quote(day.sunrise)},sunriseAt=${sunrise},prayers={${prayers.join(',')}}}`
+  return `{date=${quote(day.date)},start=${seconds(day.start)},finish=${seconds(day.end)},sunrise=${quote(day.sunrise)},sunriseAt=${sunrise},sunriseIqamaAt=${sunriseIqamaAt},sunriseIqamaTime=${quote(berlinClock.format(new Date(sunriseIqamaAt * 1000)))},prayers={${prayers.join(',')}}}`
 })
 const validThrough = calendar.days.at(-1).date.slice(8) + '.' + calendar.days.at(-1).date.slice(5, 7) + '.'
-const luaCalendar = `-- Generated from the existing MAWAQIT snapshot; Unix seconds.\nreturn {validThrough=${quote(validThrough)},iqamaFallbackMinutes=${settings.iqamaFallbackMinutes},days={\n${days.join(',\n')}\n}}\n`
+const luaCalendar = `-- MAWAQIT snapshot with the personal post-sunrise Iqama offset; Unix seconds.\nreturn {validThrough=${quote(validThrough)},iqamaFallbackMinutes=${settings.iqamaFallbackMinutes},sunriseIqamaMinutes=${dailySettings.sunriseIqamaMinutes},days={\n${days.join(',\n')}\n}}\n`
 const build = path.join(root, 'build/lua')
 const app = path.join(build, 'app/lua')
 const dist = path.join(root, 'dist')
@@ -97,6 +102,7 @@ const report = {
   target: 'Xiaomi Smart Band 10 / o66', userFirmware: '3.2.8', installer: 'Notify',
   hardwareTested: false, runtime: 'Lua + LVGL + dataman',
   metricTopics: ['systemStatusBattery', 'weatherCurrentTemperature', 'weatherCurrentWeather', 'healthStepCount', 'healthHeartRate'],
+  sunriseIqamaMinutes: dailySettings.sunriseIqamaMinutes,
   bytes: binary.length, sha256: createHash('sha256').update(binary).digest('hex'),
   sources: files.map(file => file.name), parserWarnings: inspection.warnings,
   calendar: { from: calendar.days[0].date, through: calendar.days.at(-1).date, fetchedAt: calendar.fetchedAt, source: calendar.sourceUrl, sha256: createHash('sha256').update(calendarBytes).digest('hex') },

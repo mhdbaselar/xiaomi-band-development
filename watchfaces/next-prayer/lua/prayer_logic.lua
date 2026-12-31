@@ -36,7 +36,18 @@ function M.state(calendar, now)
                     if now < day.sunriseAt then
                         return event(day, nil, "sunrise", day.sunriseAt, day.sunrise)
                     end
-                    if now < day.sunriseAt + 60 then
+                    -- Daily can add a personal Iqama target after sunrise.
+                    -- Calendars without it retain the sunrise zero minute.
+                    if day.sunriseIqamaAt then
+                        if now < day.sunriseIqamaAt then
+                            return event(day, nil, "iqama", day.sunriseIqamaAt,
+                                day.sunriseIqamaTime, false, "sunrise-offset")
+                        end
+                        if now < day.sunriseIqamaAt + 60 then
+                            return event(day, nil, "iqama", day.sunriseIqamaAt,
+                                day.sunriseIqamaTime, false, "sunrise-offset", true)
+                        end
+                    elseif now < day.sunriseAt + 60 then
                         return event(day, nil, "sunrise", day.sunriseAt, day.sunrise, false, nil, true)
                     end
                 end
