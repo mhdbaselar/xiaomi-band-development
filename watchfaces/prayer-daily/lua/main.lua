@@ -59,8 +59,10 @@ local function setText(obj, value)
     end
 end
 
+-- Red until Iqama, orange from the end of Fajr Iqama until Shuruk.
+local phaseColors = { iqama = 0xFF4D4D, sunrise = 0xFF9F40 }
 local function setCountdown(value, phase)
-    local color = phase == "iqama" and 0xFF4D4D or 0x9EE4C1
+    local color = phaseColors[phase] or 0x9EE4C1
     if countdownColor ~= color then
         countdown:set { text_color = color }
         countdownColor = color

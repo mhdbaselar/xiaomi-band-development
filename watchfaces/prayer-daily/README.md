@@ -2,7 +2,7 @@
 
 Dieses eigenständige Lua-Watchface zeigt oben eine große Uhr mit Datum, in der Mitte den sekundengenauen Gebetscountdown und unten vier kompakte Felder für Wetter, Akku, Schritte und Puls. Über dem Countdown steht je nach nächstem Ereignis **„Fajir in“**, **„Dhuhr in“**, **„Asr in“**, **„Maghrib in“**, **„Isha in“**, **„Iqama in“** oder **„Shuruk in“**. Bei Erreichen einer Iqama erscheint für eine Minute „Iqama jetzt“.
 
-Der Countdown hat eine Schriftgröße von 40 Pixeln. Nur während „Iqama in“ und „Iqama jetzt“ sind seine Ziffern rot; bei Adhan und Sonnenaufgang erscheinen sie im bisherigen Mintgrün.
+Der Countdown hat eine Schriftgröße von 40 Pixeln. Während „Iqama in“ und „Iqama jetzt“ sind seine Ziffern rot. Nach der Fajr-Iqama bis zum Shuruk („Shuruk in“) sind sie orange. Beim Countdown zum nächsten Adhan erscheinen sie im bisherigen Mintgrün.
 
 Das [ursprüngliche Gebets-Watchface](../next-prayer/README.md) bleibt im eigenen Projekt erhalten. Beide Pakete haben verschiedene IDs, Namen und Ausgabepfade. Daily nutzt denselben Offline-Kalender für Halle (Saale) aus der [Gebetszeiten-App](../../examples/prayer-times/README.md) sowie die gemeinsame Gebetslogik und Iqama-Einstellung des ursprünglichen Watchfaces. Das Zielgerät ist das Xiaomi Smart Band 10 mit 212 × 520 Pixeln.
 
