@@ -109,7 +109,7 @@ function validatePackage(binary, target, run) {
   if (!readLuaFiles(binary).some(file => file.name === 'lua/main.lua')) throw new Error('Lua-Einstiegspunkt fehlt.')
 }
 
-export function selectDevice(output, serial) {
+export function selectDevice(output, serial, hardwareSerial = () => '') {
   const devices = output.split(/\r?\n/).flatMap(line => {
     const match = line.match(/^(\S+)\s+(device|offline|unauthorized)(?:\s|$)/)
     return match ? [{ serial: match[1], state: match[2] }] : []
@@ -121,7 +121,11 @@ export function selectDevice(output, serial) {
     return selected.serial
   }
   const ready = devices.filter(device => device.state === 'device' && !device.serial.startsWith('emulator-'))
-  if (ready.length > 1) throw new Error('Mehrere Android-Handys erreichbar. Bitte mit --serial eines auswählen.')
+  if (ready.length > 1) {
+    // Wireless debugging can list one phone twice (IP address and mDNS name).
+    const phones = new Set(ready.map(device => hardwareSerial(device.serial) || device.serial))
+    if (phones.size > 1) throw new Error('Mehrere Android-Handys erreichbar. Bitte mit --serial eines auswählen.')
+  }
   if (ready.length === 0) throw new Error('Kein erreichbares Android-Handy. USB-/WLAN-Debugging verbinden und die ADB-Anfrage auf dem Handy erlauben.')
   return ready[0].serial
 }
@@ -172,7 +176,8 @@ export async function deployNotify(options, { root = repositoryRoot, run = runCo
   const remote = `/sdcard/${relativePath}${filename}`
   const downloads = 'content://media/external_primary/downloads'
   const adb = env.ADB || 'adb'
-  const serial = selectDevice(run(adb, ['devices', '-l']), options.serial || env.PHONE_SERIAL || env.ANDROID_SERIAL)
+  const serial = selectDevice(run(adb, ['devices', '-l']), options.serial || env.PHONE_SERIAL || env.ANDROID_SERIAL,
+    id => run(adb, ['-s', id, 'shell', 'getprop ro.serialno']).trim())
   const command = (args, settings = {}) => run(adb, ['-s', serial, ...args], settings)
   // adb shell joins its arguments before invoking the phone's shell. Quote
   // every remote token; host processes always receive an argument array.

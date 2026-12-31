@@ -53,7 +53,7 @@ adb devices -l
 ./scripts/deploy-notify.sh --dry-run
 ```
 
-Ohne `--serial` muss genau ein physisches Android-Handy erreichbar sein; Emulatoren werden ausgelassen. `PHONE_SERIAL` oder `ANDROID_SERIAL` können eine Vorgabe setzen. Liegt ADB außerhalb des Suchpfads, kann `ADB=/absoluter/pfad/zu/adb` gesetzt werden.
+Ohne `--serial` muss genau ein physisches Android-Handy erreichbar sein; Emulatoren werden ausgelassen. Ist dasselbe Handy doppelt verbunden (etwa per WLAN mit IP-Adresse und mDNS-Namen), erkennt das Skript es an der Geräteseriennummer und nimmt die erste Verbindung. `PHONE_SERIAL` oder `ANDROID_SERIAL` können eine Vorgabe setzen. Liegt ADB außerhalb des Suchpfads, kann `ADB=/absoluter/pfad/zu/adb` gesetzt werden.
 
 Jeder Lauf legt eine eigene Datei in `Download/XiaomiWatchfaces` beziehungsweise `Download/XiaomiApps` an. Der Name enthält die Paketkennung, einen Teil des SHA-256 und eine Laufkennung. Nach dem Übertragen wird die Datei zurückgelesen und der vollständige SHA-256 verglichen. Ein falsches Paket oder eine fehlerhafte Übertragung öffnet den Import nicht. `--no-build`, `--no-install`, `--push-only`, `--serial` und `--dry-run` gelten für beide Pakettypen.
 

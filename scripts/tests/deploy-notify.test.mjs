@@ -112,6 +112,10 @@ test('requires an explicit serial for multiple phones and rejects offline or una
   assert.throws(() => selectDevice('one unauthorized\n', 'one'), /unauthorized/)
   assert.throws(() => selectDevice('emulator-5554 device\n'), /Kein erreichbares/)
   assert.equal(selectDevice('one device\ntwo device\n', 'two'), 'two')
+  const twice = '192.168.0.17:40331 device\nadb-ABC._adb-tls-connect._tcp device\n'
+  assert.equal(selectDevice(twice, undefined, () => 'ABC'), '192.168.0.17:40331')
+  assert.throws(() => selectDevice(twice, undefined, id => id), /Mehrere/)
+  assert.throws(() => selectDevice(twice, undefined, () => ''), /Mehrere/)
 })
 
 test('push-only stages a verified file without launching or querying Notify', async () => {
