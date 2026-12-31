@@ -32,22 +32,23 @@ local function label(y, size, color, value, x, width)
 end
 
 local clock = label(64, 52, 0xF1F4F2, "--:--")
-local date = label(127, 15, 0x98A5A1, "-- --.--.----")
-local caption = label(185, 14, 0x85A496, "...")
+local date = label(128, 22, 0x98A5A1, "-- --.--.----")
+local caption = label(178, 22, 0x85A496, "...")
 local countdownColor = 0x9EE4C1
 local countdown = label(210, 40, countdownColor, "--:--:--")
 
-label(295, 12, 0x879892, "WETTER", 14, 90)
-local temperature = label(315, 25, 0x90C6F4, "--°C", 14, 90)
-local condition = label(349, 12, 0x98A5A1, "--", 14, 90)
-label(295, 12, 0x879892, "AKKU", 114, 84)
-local battery = label(315, 25, 0xB6DCC8, "--%", 114, 84)
+label(290, 17, 0x879892, "WETTER", 6, 100)
+local temperature = label(315, 25, 0x90C6F4, "--°C", 6, 100)
+-- Wider lane: "Schneeschauer" must stay on one line.
+local condition = label(347, 15, 0x98A5A1, "--", 0, 112)
+label(290, 17, 0x879892, "AKKU", 106, 100)
+local battery = label(315, 25, 0xB6DCC8, "--%", 106, 100)
 
-label(391, 12, 0x879892, "SCHRITTE", 14, 90)
-local steps = label(411, 23, 0xE6BD82, "--", 14, 90)
-label(391, 12, 0x879892, "PULS", 114, 84)
-local heartRate = label(411, 25, 0xF1A7A5, "--", 114, 84)
-label(445, 12, 0x879892, "bpm", 114, 84)
+label(386, 17, 0x879892, "SCHRITTE", 6, 100)
+local steps = label(411, 23, 0xE6BD82, "--", 6, 100)
+label(386, 17, 0x879892, "PULS", 106, 100)
+local heartRate = label(411, 25, 0xF1A7A5, "--", 106, 100)
+label(444, 15, 0x879892, "bpm", 106, 100)
 
 local active = true
 local lastSecond = nil
