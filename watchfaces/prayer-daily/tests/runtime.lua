@@ -1,10 +1,10 @@
 local directory = arg[1]
 package.path = directory .. '/?.lua;' .. package.path
-local calendar = require('prayer_calendar')
+local packed = require('prayer_calendar')
 local prayers = require('prayer_logic')
 local vectors = dofile(directory .. '/vectors.lua')
 for _, vector in ipairs(vectors) do
-    local state = prayers.state(calendar, vector.at)
+    local state = prayers.state(packed.forTime(vector.at), vector.at)
     assert(state.status == vector.status, 'Status at ' .. vector.at)
     assert(state.phase == vector.phase, 'Phase at ' .. vector.at)
     assert(state.countdown == vector.countdown, 'Countdown at ' .. vector.at)
@@ -16,9 +16,17 @@ end
 assert(prayers.countdown(90000) == '25:00:00')
 assert(prayers.countdown(-1) == '00:00:00')
 assert(prayers.state({ days = {} }, 0).status == 'unavailable')
-if calendar.days[3] then
-    local gap = { days = { calendar.days[1], calendar.days[3] } }
-    assert(prayers.state(gap, calendar.days[1].prayers[5].iqamaAt + 60).status == 'missing-next-day')
+local calendar = packed.forTime(tonumber(arg[2]))
+local lastEnd = tonumber(arg[3])
+assert(#calendar.days <= 2)
+local tomorrow = calendar.days[2]
+if tomorrow then
+    local nextWindow = packed.forTime(tomorrow.start)
+    if nextWindow.days[2] then
+        local gap = { days = { calendar.days[1], nextWindow.days[2] } }
+        assert(prayers.state(gap, calendar.days[1].prayers[5].iqamaAt + 60).status == 'missing-next-day')
+    end
+    assert(packed.forTime(calendar.days[1].start).days[1].date == calendar.days[1].date)
 end
 print(#vectors .. ' Lua/JS boundary comparisons passed (including DST).')
 
@@ -129,7 +137,7 @@ else
     assert(app:text(185) == 'Kalender erneuern')
     assert(app:text(210) == '--:--:--')
 end
-app:tick(calendar.days[#calendar.days].finish)
+app:tick(lastEnd)
 assert(app:text(210) == '--:--:--')
 assert(app:text(185) == 'Kalender erneuern')
 

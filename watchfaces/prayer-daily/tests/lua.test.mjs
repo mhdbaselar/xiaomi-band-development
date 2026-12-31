@@ -88,7 +88,8 @@ test('packaged Lua follows Adhan, Iqama, sunrise and post-sunrise Iqama across b
       return `{at=${now / 1000},status="${state.status}",phase=${state.phase ? '"' + state.phase + '"' : 'nil'},countdown="${state.countdown}",next=${state.next ? '"' + state.next + '"' : 'nil'},tomorrow=${Boolean(state.tomorrow)},source=${state.source ? '"' + state.source + '"' : 'nil'},adhanNow=${Boolean(state.adhanNow)}}`
     })
     await writeFile(path.join(temp, 'vectors.lua'), 'return {' + vectors.join(',\n') + '}')
-    const output = execFileSync(process.env.LUA || 'lua', [path.join(root, 'tests/runtime.lua'), temp], {
+    const output = execFileSync(process.env.LUA || 'lua', [path.join(root, 'tests/runtime.lua'), temp,
+      String(calendar.days[0].start / 1000), String(calendar.days.at(-1).end / 1000)], {
       encoding: 'utf8', env: { ...process.env, TZ: 'Europe/Berlin' }
     })
     assert.match(output, /Lifecycle and live countdown passed/)

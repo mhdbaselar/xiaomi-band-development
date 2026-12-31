@@ -39,6 +39,7 @@ async function rebuild() {
 
 const sources = [
   'lua/main.lua',
+  'lua/calendar-window.lua',
   'settings.json',
   '../next-prayer/lua/prayer_logic.lua',
   '../next-prayer/settings.json',

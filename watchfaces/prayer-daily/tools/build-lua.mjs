@@ -28,7 +28,6 @@ assert.equal(calendar.timezone, 'Europe/Berlin')
 assert.ok(calendar.days.length > 0)
 const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
 const berlinClock = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-const quote = value => '"' + String(value).replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n').replaceAll('\r', '\\r') + '"'
 let previousEnd
 const days = calendar.days.map(day => {
   assert.match(day.date, /^\d{4}-\d{2}-\d{2}$/)
@@ -40,6 +39,16 @@ const days = calendar.days.map(day => {
     assert.ok(ms / 1000 > 0 && ms / 1000 <= 0x7fffffff, 'Zeit außerhalb des getesteten 32-bit-Bereichs')
     return ms / 1000
   }
+  const start = seconds(day.start)
+  // Eight hex digits per event: elapsed seconds (5), Berlin wall-clock minutes (3).
+  // Keep both clocks so even a DST transition within the day is unambiguous.
+  const encodeEvent = (at, time) => {
+    const elapsed = at - start
+    assert.ok(elapsed >= 0 && elapsed < 0x100000)
+    const [hour, minute] = time.split(':').map(Number)
+    return elapsed.toString(16).padStart(5, '0') + (hour * 60 + minute).toString(16).padStart(3, '0')
+  }
+  const clockAt = at => berlinClock.format(new Date(at * 1000))
   const sunrise = seconds(berlinTimestamp(day.date, day.sunrise))
   const sunriseIqamaAt = sunrise + dailySettings.sunriseIqamaMinutes * 60
   assert.ok(sunriseIqamaAt + 60 <= seconds(day.prayers[1].at), `Iqama nach Shuruk überschneidet Dhuhr: ${day.date}`)
@@ -52,13 +61,15 @@ const days = calendar.days.map(day => {
     const iqamaAt = prayer.iqamaAt == null ? at + fallbackSeconds : seconds(prayer.iqamaAt)
     const nextAt = index === 0 ? sunrise : index < 4 ? seconds(day.prayers[index + 1].at) : seconds(day.end)
     assert.ok(iqamaAt > at && iqamaAt < nextAt, `Iqama außerhalb des Gebetsfensters: ${day.date} ${prayer.id}`)
-    return `{id=${quote(prayer.id)},label=${quote(names[index])},time=${quote(prayer.time)},at=${at},iqamaAt=${iqamaAt},iqamaTime=${quote(berlinClock.format(new Date(iqamaAt * 1000)))},iqamaSource=${quote(prayer.iqamaAt == null ? 'fallback' : 'mawaqit')}}`
+    return encodeEvent(at, prayer.time) + encodeEvent(iqamaAt, clockAt(iqamaAt))
   })
   assert.ok(sunrise > seconds(day.prayers[0].at) && sunrise < seconds(day.prayers[1].at))
-  return `{date=${quote(day.date)},start=${seconds(day.start)},finish=${seconds(day.end)},sunrise=${quote(day.sunrise)},sunriseAt=${sunrise},sunriseIqamaAt=${sunriseIqamaAt},sunriseIqamaTime=${quote(berlinClock.format(new Date(sunriseIqamaAt * 1000)))},prayers={${prayers.join(',')}}}`
+  const sources = day.prayers.map(p => p.iqamaAt == null ? 'F' : 'M').join('')
+  const events = encodeEvent(sunrise, day.sunrise) + encodeEvent(sunriseIqamaAt, clockAt(sunriseIqamaAt)) + prayers.join('')
+  return JSON.stringify([start, seconds(day.end), day.date, sources, events].join(' '))
 })
-const validThrough = calendar.days.at(-1).date.slice(8) + '.' + calendar.days.at(-1).date.slice(5, 7) + '.'
-const luaCalendar = `-- MAWAQIT snapshot with the personal post-sunrise Iqama offset; Unix seconds.\nreturn {validThrough=${quote(validThrough)},iqamaFallbackMinutes=${settings.iqamaFallbackMinutes},sunriseIqamaMinutes=${dailySettings.sunriseIqamaMinutes},days={\n${days.join(',\n')}\n}}\n`
+const reader = await readFile(path.join(root, 'lua/calendar-window.lua'), 'utf8')
+const luaCalendar = `local rows = {\n${days.join(',\n')}\n}\n${reader}`
 const build = path.join(root, 'build/lua')
 const app = path.join(build, 'app/lua')
 const dist = path.join(root, 'dist')

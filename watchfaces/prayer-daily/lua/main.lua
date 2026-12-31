@@ -103,7 +103,7 @@ local function renderMetrics()
 end
 
 local function render(now)
-    local state = prayers.state(calendar, now)
+    local state = prayers.state(calendar.forTime(now), now)
     setText(clock, os.date("%H:%M", now))
     setText(date, weekdays[tonumber(os.date("%w", now)) + 1] .. " " .. os.date("%d.%m.%Y", now))
     local title = "Kalender erneuern"

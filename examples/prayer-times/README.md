@@ -13,7 +13,7 @@ Erste Vela-JS-App für das **Islamische Kulturcenter Halle (Saale), Am Meeresbru
 - Aktualisierung nur bei sichtbarer Seite. Beim Wiederöffnen wird die Restzeit aus der aktuellen Uhrzeit neu berechnet.
 - Bei fehlenden oder abgelaufenen Daten erscheint „Kalender erneuern“. Es werden keine Zeiten geschätzt oder über das Jahresende wiederholt.
 
-**Mitgelieferter Datenstand:** 17. Oktober 2026, Kalender vom 17. Oktober bis 31. Dezember 2026. Nach dem letzten Isha fehlt der folgende Fajr: vorher aktualisieren. Nachträgliche Änderungen der Moschee werden erst durch einen neuen Import übernommen.
+Der Offline-Kalender reicht vom **17. Oktober 2026 bis 31. Dezember 2027**. Alle 365 Tage des Jahres 2027 stammen aus dem [MAWAQIT-Jahresplan mit Iqama](https://mawaqit.net/de/calendar/26c5601b-7e59-42bd-a19a-2281ec9ccba7.pdf?year=2027&iqama=1), abgerufen am 31. Dezember 2026. Beim doppelten Eintrag für den 1. März gilt die Märzseite (Fajr 05:25 Uhr). Nach dem letzten Isha im Dezember 2027 fehlt der folgende Fajr. Nachträgliche Änderungen der Moschee werden erst durch einen neuen Import übernommen.
 
 Der Countdown bezieht sich auf **Adhan**, nicht auf Iqama. Die beiden Freitagsgebete stehen separat in der Infoansicht; sie ersetzen Dhuhr im Countdown nicht. Keine Hintergrundalarme, Vibrationen oder automatische Synchronisierung mit Android in dieser Version.
 
@@ -59,6 +59,8 @@ Oder direkt in diesem App-Verzeichnis: `npm run deploy:notify`. Das Skript teste
 Bei einem Update `versionCode` und `versionName` in `src/manifest.json` erhöhen. Der ältere Installationsweg über die interne Mi-Fitness-Ansicht bleibt separat in [Geräteinstallation](../../docs/deployment-real-device.md) dokumentiert; er wurde mit deinem Band 10 nicht getestet.
 
 ## Zeiten aktualisieren
+
+Der folgende HTML-Importer setzt eine öffentliche Anzeige mit eingebetteter `confData` voraus. Er ersetzt beim Erfolg den gesamten Kalender. Der Jahresplan 2027 wurde aus dem datierten PDF-Export übernommen.
 
 ```sh
 cd examples/prayer-times
