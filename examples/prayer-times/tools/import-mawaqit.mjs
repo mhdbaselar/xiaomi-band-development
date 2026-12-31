@@ -1,5 +1,6 @@
 import { readFile, writeFile, rename } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import { CALENDAR_URL, renderModules } from './pack-calendar.mjs'
 import { SOURCE_URL, extractConfig, compileCalendar } from './calendar.mjs'
 
 async function main() {
@@ -33,10 +34,15 @@ async function main() {
   }
   if (html.length > 2000000) throw new Error('Unerwartet große Antwort.')
   const calendar = compileCalendar(extractConfig(html), { fetchedAt })
-  const destination = fileURLToPath(new URL('../src/common/calendar.json', import.meta.url))
+  const destination = fileURLToPath(CALENDAR_URL)
+  // Reject a calendar the app cannot store before replacing the current one.
+  const modules = renderModules(calendar)
   const temporary = `${destination}.tmp`
   await writeFile(temporary, JSON.stringify(calendar, null, 2) + '\n')
   await rename(temporary, destination)
+  for (const [name, text] of Object.entries(modules)) {
+    await writeFile(new URL(`../src/common/${name}`, import.meta.url), text)
+  }
   console.log(`${calendar.days.length} Tage importiert: ${calendar.days[0].date} bis ${calendar.days.at(-1).date}.`)
   console.log('Quelle: öffentliche MAWAQIT-Anzeige; keine offizielle API. Jetzt App bauen und erneut installieren.')
 }

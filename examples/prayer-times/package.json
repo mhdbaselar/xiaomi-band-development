@@ -1,14 +1,15 @@
 {
   "name": "halle-prayer-times",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Gebetszeiten und Countdown für das Xiaomi Smart Band 10",
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "aiot start --watch",
-    "build": "aiot build",
+    "pack-calendar": "node tools/pack-calendar.mjs",
+    "build": "node tools/pack-calendar.mjs && aiot build",
     "deploy:notify": "node ../../scripts/deploy-notify.mjs --app .",
-    "release": "aiot release",
+    "release": "node tools/pack-calendar.mjs && aiot release",
     "test": "node --test tests/*.test.mjs",
     "update-times": "node tools/import-mawaqit.mjs"
   },

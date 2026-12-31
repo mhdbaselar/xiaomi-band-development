@@ -27,7 +27,7 @@ rejected('Skriptdatei im Layout', candidate => { candidate.script = 'prayers.js'
 const app = new URL('../../../examples/prayer-times/src/common/', import.meta.url)
 const source = await readFile(new URL('prayers.js', app), 'utf8')
 const { getPrayerState } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
-const calendar = JSON.parse(await readFile(new URL('calendar.json', app), 'utf8'))
+const calendar = JSON.parse(await readFile(new URL('../../data/calendar.json', app), 'utf8'))
 const day = calendar.days[0]
 const nextDay = calendar.days[1]
 assert.ok(day && nextDay, 'Der Test braucht zwei Kalendertage.')

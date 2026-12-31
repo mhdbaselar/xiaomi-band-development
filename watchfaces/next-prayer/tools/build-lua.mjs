@@ -15,7 +15,7 @@ const { register } = await import(pathToFileURL(toolkitRequire.resolve('tsx/esm/
 register()
 const { encodeImageFile, inspectWatchFace, decodeImageBlock } = await import(pathToFileURL(path.join(toolkit, 'parser/index.ts')))
 const sharp = toolkitRequire('sharp')
-const calendarPath = path.join(root, '../../examples/prayer-times/src/common/calendar.json')
+const calendarPath = path.join(root, '../../examples/prayer-times/data/calendar.json')
 const calendarBytes = await readFile(calendarPath)
 const calendar = JSON.parse(calendarBytes)
 const settings = JSON.parse(await readFile(path.join(root, 'settings.json')))

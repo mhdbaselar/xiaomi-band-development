@@ -19,9 +19,11 @@
   </div>
 </template>
 <script>
-import calendar from '../../common/calendar.json'
+import rows from '../../common/calendar-rows'
+import { createCalendar } from '../../common/calendar'
 import { getPrayerState, shortDate } from '../../common/prayers'
 
+var calendar = createCalendar(rows)
 var tickTimer = null
 var names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
 
@@ -44,7 +46,8 @@ export default {
     tickTimer = null
   },
   refresh() {
-    var state = getPrayerState(calendar, Date.now())
+    var now = Date.now()
+    var state = getPrayerState(calendar.daysAt(now), now)
     this.nextName = state.next ? state.next.label : 'Keine Zeiten'
     this.nextTime = state.next
       ? (state.tomorrow ? 'Morgen · ' : 'Heute · ') + state.next.time

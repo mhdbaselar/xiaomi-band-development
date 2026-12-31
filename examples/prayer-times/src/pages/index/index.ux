@@ -22,9 +22,12 @@
 
 <script>
 import router from '@system.router'
-import calendar from '../../common/calendar.json'
+import rows from '../../common/calendar-rows'
+import info from '../../common/calendar-info'
+import { createCalendar } from '../../common/calendar'
 import { getPrayerState, shortDate } from '../../common/prayers'
 
+var calendar = createCalendar(rows)
 var timer = null
 var lastRowsKey = ''
 var labels = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']
@@ -37,7 +40,7 @@ export default {
   },
   onInit() {
     lastRowsKey = ''
-    this.sourceLabel = 'Stand ' + shortDate(calendar.days[0].date) + ' · Info'
+    this.sourceLabel = 'Stand ' + shortDate(info.from) + ' · Info'
     this.refresh()
   },
   onShow() {
@@ -54,7 +57,8 @@ export default {
   },
   refresh() {
     // Always calculate from the current clock, including after sleep/resume.
-    var state = getPrayerState(calendar, Date.now())
+    var now = Date.now()
+    var state = getPrayerState(calendar.daysAt(now), now)
     var next = state.next
     this.dateLabel = state.day ? shortDate(state.day.date) + ' · IKC Halle' : 'IKC Halle · Offline'
     this.heading = state.status === 'due' ? 'Jetzt ist Gebetszeit' : 'Nächstes Gebet'

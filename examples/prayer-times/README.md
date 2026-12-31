@@ -28,7 +28,9 @@ npm test
 npm run build
 ```
 
-Ausgabe: `dist/de.halle.gebetszeiten.debug.0.2.1.rpk`.
+Ausgabe: `dist/de.halle.gebetszeiten.debug.0.2.2.rpk`.
+
+`npm run build` erzeugt vorher aus `data/calendar.json` die kompakten Dateien `src/common/calendar-rows.js` und `src/common/calendar-info.js`. Das ganze Jahr liegt damit offline im Paket; die App wandelt auf dem Band immer nur heute und morgen in Gebetszeiten um und wechselt um Mitternacht selbst weiter. Tägliches Neuinstallieren ist nicht nötig. Grund: Version 0.2.1 enthielt den ausgeschriebenen Kalender bis Ende 2027 in jeder Seite (Startseite 267 KB) und zeigte beim Öffnen auf dem Band nur einen schwarzen Bildschirm. Ob die kompakte Version 0.2.2 das behebt, ist noch am Band zu prüfen.
 
 ## Experimentelle Seitenkachel mit Notify
 
@@ -81,7 +83,7 @@ node tools/import-mawaqit.mjs \
   --fetched-at 2026-10-16T17:46:12.231Z
 ```
 
-Der Import wertet keinen JavaScript-Code aus der Seite aus. Er schreibt nur den benötigten Kalender, Herkunft, Abrufdatum und Freitagsgebetszeiten in `src/common/calendar.json`.
+Der Import wertet keinen JavaScript-Code aus der Seite aus. Er schreibt nur den benötigten Kalender, Herkunft, Abrufdatum und Freitagsgebetszeiten in `data/calendar.json` und erzeugt daraus die kompakten Dateien der App.
 
 ## Emulator und nächste Ausbaustufe
 

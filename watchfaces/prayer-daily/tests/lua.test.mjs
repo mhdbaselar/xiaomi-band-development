@@ -9,7 +9,7 @@ import { packLuaFace, readLuaFiles } from '../../next-prayer/tools/lua-format.mj
 import { berlinTimestamp } from '../../../examples/prayer-times/tools/calendar.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const calendar = JSON.parse(await readFile(new URL('../../../examples/prayer-times/src/common/calendar.json', import.meta.url)))
+const calendar = JSON.parse(await readFile(new URL('../../../examples/prayer-times/data/calendar.json', import.meta.url)))
 const settings = JSON.parse(await readFile(path.join(root, '../next-prayer/settings.json')))
 const dailySettings = JSON.parse(await readFile(path.join(root, 'settings.json')))
 const binary = await readFile(path.join(root, 'dist/prayer-daily.face'))

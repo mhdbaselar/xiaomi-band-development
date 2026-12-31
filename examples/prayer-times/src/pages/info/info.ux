@@ -10,7 +10,7 @@
 </template>
 <script>
 import router from '@system.router'
-import calendar from '../../common/calendar.json'
+import info from '../../common/calendar-info'
 import { shortDate } from '../../common/prayers'
 
 export default {
@@ -20,11 +20,11 @@ export default {
       'IKC Halle (Saale)', 'Am Meeresbrunnen 3',
       'Quelle: MAWAQIT', 'Moschee-ID 12288',
       'Offline-Kalender',
-      'Stand: ' + shortDate(calendar.days[0].date) + calendar.days[0].date.slice(0, 4),
-      'Bis: ' + shortDate(calendar.days[calendar.days.length - 1].date) + calendar.days[calendar.days.length - 1].date.slice(0, 4),
+      'Stand: ' + shortDate(info.from) + info.from.slice(0, 4),
+      'Bis: ' + shortDate(info.through) + info.through.slice(0, 4),
       'Zeitzone: Berlin',
       'Countdown zum Adhan.', 'Iqama nicht enthalten.',
-      'Freitagsgebet separat:', calendar.jumua.join(' / ') + ' Uhr',
+      'Freitagsgebet separat:', info.jumua.join(' / ') + ' Uhr',
       'Änderungen der Moschee', 'erfordern neue Daten.',
       'Keine Hintergrundalarme.', 'Kalender am PC laden,', 'App neu installieren.',
       'Inoffizielle App.'

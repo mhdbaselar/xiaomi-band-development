@@ -43,7 +43,7 @@ const sources = [
   'settings.json',
   '../next-prayer/lua/prayer_logic.lua',
   '../next-prayer/settings.json',
-  '../../examples/prayer-times/src/common/calendar.json',
+  '../../examples/prayer-times/data/calendar.json',
   '../../examples/prayer-times/tools/calendar.mjs',
   'tools/build-lua.mjs',
   'tests/host.lua',

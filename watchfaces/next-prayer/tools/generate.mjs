@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
 const root = new URL('../', import.meta.url)
 const app = new URL('../../../examples/prayer-times/src/common/', import.meta.url)
-const calendar = JSON.parse(await readFile(new URL('calendar.json', app), 'utf8'))
+const calendar = JSON.parse(await readFile(new URL('../../data/calendar.json', app), 'utf8'))
 const source = await readFile(new URL('prayers.js', app), 'utf8')
 const { getPrayerState } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))
 // Deliberate fixed fixture. This computation runs on the computer, never on the band.
